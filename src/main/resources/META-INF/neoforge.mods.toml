@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+    modId = "simply_no_shading"
+    version = "${version}"
+    displayName = "Simply No Shading"
+    description = "Disables block and entity directional shading. Always on, no configuration."
+
+[[mixins]]
+    config = "simply-no-shading.mixins.json"
+
+[[dependencies.simply_no_shading]]
+    modId = "neoforge"
+    type = "required"
+    versionRange = "[21.1,22)"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[dependencies.simply_no_shading]]
+    modId = "minecraft"
+    type = "required"
+    versionRange = "[1.21.1,1.22)"
+    ordering = "NONE"
+    side = "CLIENT"

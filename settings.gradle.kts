@@ -1,8 +1,8 @@
 pluginManagement {
     repositories {
         maven {
-            name = "Fabric Maven"
-            url = uri("https://maven.fabricmc.net")
+            name = "NeoForge Maven"
+            url = uri("https://maven.neoforged.net/releases")
         }
         mavenCentral()
         gradlePluginPortal()
@@ -10,5 +10,7 @@ pluginManagement {
 }
 
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
 }
+
+rootProject.name = "simply-no-shading"

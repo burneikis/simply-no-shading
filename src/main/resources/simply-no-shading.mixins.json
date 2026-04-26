@@ -1,0 +1,14 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "io.github.startsmercury.simply_no_shading.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "client": [
+        "BakedQuadMixin",
+        "GlslPreprocessorMixin",
+        "LiquidBlockRendererMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
