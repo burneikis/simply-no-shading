@@ -7,16 +7,13 @@ issueTrackerURL = "https://github.com/StartsMercury/simply-no-shading/issues"
     modId = "simply_no_shading"
     version = "${version}"
     displayName = "Simply No Shading"
-    description = "A mod mimicking OptiFine's Internal Shader though with less performance impact."
+    description = "Disables directional shading on blocks and entities."
     displayURL = "https://modrinth.com/mod/simply-no-shading"
     logoFile = "assets/simply-no-shading/icon.png"
     authors = "StartsMercury"
 
 [[mixins]]
     config = "simply-no-shading.mixins.json"
-
-[[mixins]]
-    config = "simply-no-shading-compat.mixins.json"
 
 
 [[dependencies.simply_no_shading]]

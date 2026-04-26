@@ -8,7 +8,9 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.startsmercury.simply_no_shading.SimplyNoShadingMod;
 import io.github.startsmercury.simply_no_shading.api.client.Config;
+import io.github.startsmercury.simply_no_shading.impl.client.entrypoint.SimplyNoShadingNeoForge;
 import io.github.startsmercury.simply_no_shading.api.client.SimplyNoShading;
 import io.github.startsmercury.simply_no_shading.impl.client.gui.screens.ConfigScreen;
 import java.io.IOException;
@@ -33,24 +35,21 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
     private final Path configPath;
     private final GameContext context;
     private SoftReference<Gson> gsonRef;
-    private final KeyMapping keyOpenConfigScreen;
-    private final KeyMapping keyReloadConfig;
-    private final List<KeyMapping> keyShadingToggles;
+    private KeyMapping keyOpenConfigScreen;
+    private KeyMapping keyReloadConfig;
+    private List<KeyMapping> keyShadingToggles;
     private final Logger logger;
     private final Minecraft minecraft;
 
     public SimplyNoShadingImpl(
-        final Minecraft minecraft,
-        final KeyMapping keyOpenConfigScreen,
-        final KeyMapping keyReloadConfig,
-        final List<KeyMapping> keyShadingToggles
+        final Minecraft minecraft
     ) {
         this.config = new ConfigImpl();
         this.context = new GameContext();
         this.gsonRef = new SoftReference<>(null);
-        this.keyOpenConfigScreen = keyOpenConfigScreen;
-        this.keyReloadConfig = keyReloadConfig;
-        this.keyShadingToggles = keyShadingToggles;
+        this.keyOpenConfigScreen = SimplyNoShadingNeoForge.keyOpenConfigScreen;
+        this.keyReloadConfig = SimplyNoShadingNeoForge.keyReloadConfig;
+        this.keyShadingToggles = SimplyNoShadingNeoForge.keyShadingToggles;
         this.logger = LoggerFactory.getLogger(SnsConstants.NAME);
         this.minecraft = minecraft;
 
@@ -190,15 +189,21 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
     }
 
     public KeyMapping keyOpenConfigScreen() {
-        return this.keyOpenConfigScreen;
+        return SimplyNoShadingNeoForge.keyOpenConfigScreen;
     }
 
     public KeyMapping keyReloadConfig() {
-        return this.keyReloadConfig;
+        return SimplyNoShadingNeoForge.keyReloadConfig;
     }
 
     public List<? extends KeyMapping> keyShadingToggles() {
-        return this.keyShadingToggles;
+        return SimplyNoShadingNeoForge.keyShadingToggles;
+    }
+
+    public void syncKeysFromStatic() {
+        this.keyOpenConfigScreen = SimplyNoShadingNeoForge.keyOpenConfigScreen;
+        this.keyReloadConfig = SimplyNoShadingNeoForge.keyReloadConfig;
+        this.keyShadingToggles = SimplyNoShadingNeoForge.keyShadingToggles;
     }
 
     public static KeyMapping createKeyMapping(final String name) {
@@ -210,6 +215,10 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
     }
 
     public void onClientTickEnd(final Minecraft minecraft) {
+        if (this.keyOpenConfigScreen == null) {
+            this.syncKeysFromStatic();
+        }
+        
         if (this.keyOpenConfigScreen == null) {
             return;
         }
