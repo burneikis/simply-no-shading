@@ -32,7 +32,7 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
  * during FML mod loading, before {@link Minecraft} is constructed) so that the
  * {@code MinecraftMixin} field initialiser can safely reference the static fields below.
  */
-@Mod(value = SnsConstants.MODID, dist = Dist.CLIENT)
+@Mod(value = "simply_no_shading", dist = Dist.CLIENT)
 public final class SimplyNoShadingNeoForge {
 
     // Static key mappings — populated in onRegisterKeyMappings() before Minecraft is created.

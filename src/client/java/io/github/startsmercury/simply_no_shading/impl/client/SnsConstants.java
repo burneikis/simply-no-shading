@@ -1,7 +1,7 @@
 package io.github.startsmercury.simply_no_shading.impl.client;
 
 public final class SnsConstants {
-    public static final String MODID = "simply-no-shading";
+    public static final String MODID = "simply_no_shading";
 
     public static final String NAME = "Simply No Shading";
 

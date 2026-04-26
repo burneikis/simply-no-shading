@@ -4,7 +4,7 @@ license = "MIT"
 issueTrackerURL = "https://github.com/StartsMercury/simply-no-shading/issues"
 
 [[mods]]
-    modId = "simply-no-shading"
+    modId = "simply_no_shading"
     version = "${version}"
     displayName = "Simply No Shading"
     description = "A mod mimicking OptiFine's Internal Shader though with less performance impact."
@@ -18,21 +18,22 @@ issueTrackerURL = "https://github.com/StartsMercury/simply-no-shading/issues"
 [[mixins]]
     config = "simply-no-shading-compat.mixins.json"
 
-[[dependencies.simply-no-shading]]
+
+[[dependencies.simply_no_shading]]
     modId = "neoforge"
     type = "required"
     versionRange = "[21.1,22)"
     ordering = "NONE"
     side = "CLIENT"
 
-[[dependencies.simply-no-shading]]
+[[dependencies.simply_no_shading]]
     modId = "minecraft"
     type = "required"
     versionRange = "[1.21.1,1.22)"
     ordering = "NONE"
     side = "CLIENT"
 
-[[dependencies.simply-no-shading]]
+[[dependencies.simply_no_shading]]
     modId = "sodium"
     type = "optional"
     versionRange = "[0.6,)"
