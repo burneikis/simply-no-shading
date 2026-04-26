@@ -1,6 +1,5 @@
 package io.github.startsmercury.simply_no_shading.impl.client.entrypoint;
 
-import io.github.startsmercury.simply_no_shading.SimplyNoShadingMod;
 import io.github.startsmercury.simply_no_shading.impl.client.KeyMapping;
 import io.github.startsmercury.simply_no_shading.impl.client.ShadingTarget;
 import io.github.startsmercury.simply_no_shading.impl.client.SimplyNoShadingImpl;
@@ -49,7 +48,6 @@ public final class SimplyNoShadingNeoForge {
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(final RegisterKeyMappingsEvent event) {
-        SimplyNoShadingMod.LOGGER.info("[KeyMappings] Registering key mappings");
         keyOpenConfigScreen = SimplyNoShadingImpl.createKeyMapping("openConfigScreen");
         keyReloadConfig = SimplyNoShadingImpl.createKeyMapping("reloadConfig");
         keyShadingToggles = ShadingTarget.valueList()
@@ -57,7 +55,6 @@ public final class SimplyNoShadingNeoForge {
             .map(ShadingTarget::toggleKey)
             .map(SimplyNoShadingImpl::createKeyMapping)
             .toList();
-        SimplyNoShadingMod.LOGGER.info("[KeyMappings] keyOpenConfigScreen={}", keyOpenConfigScreen);
 
         event.register(keyOpenConfigScreen);
         event.register(keyReloadConfig);
@@ -70,8 +67,6 @@ public final class SimplyNoShadingNeoForge {
         if (minecraft == null || minecraft.level == null) {
             return;
         }
-
-        SimplyNoShadingMod.LOGGER.info("[Tick] Client tick end - minecraft={}, level={}", minecraft, minecraft.level);
 
         final var simplyNoShading =
             (SimplyNoShadingImpl) ((SimplyNoShadingAware) (Object) minecraft).getSimplyNoShading();
