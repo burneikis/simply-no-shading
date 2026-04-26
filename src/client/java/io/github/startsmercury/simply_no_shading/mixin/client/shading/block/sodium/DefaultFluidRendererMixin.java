@@ -1,12 +1,13 @@
 package io.github.startsmercury.simply_no_shading.mixin.client.shading.block.sodium;
 
 import io.github.startsmercury.simply_no_shading.impl.client.ComputedConfig;
-import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-@Mixin(DefaultFluidRenderer.class)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer", remap = false)
+@Pseudo
 public class DefaultFluidRendererMixin {
     private DefaultFluidRendererMixin() {
     }

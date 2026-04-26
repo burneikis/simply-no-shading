@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.startsmercury.simply_no_shading.impl.client.SimplyNoShadingImpl;
 import io.github.startsmercury.simply_no_shading.impl.client.death_protection.DeathProtectionFeature;
+import io.github.startsmercury.simply_no_shading.impl.client.extension.SimplyNoShadingAware;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -30,7 +31,7 @@ public class ItemRendererMixin {
         final RenderType original,
         final @Local(ordinal = 0, argsOnly = true) ItemStack itemStack
     ) {
-        final var simplyNoShading = this.minecraft.getSimplyNoShading();
+        final var simplyNoShading = ((SimplyNoShadingAware)(Object)this.minecraft).getSimplyNoShading();
         if (simplyNoShading.config().entityShadingEnabled()) return original;
 
         final var simplyNoShadingImpl = (SimplyNoShadingImpl) simplyNoShading;

@@ -1,5 +1,6 @@
 package io.github.startsmercury.simply_no_shading.api.client;
 
+import io.github.startsmercury.simply_no_shading.impl.client.extension.SimplyNoShadingAware;
 import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
@@ -18,7 +19,7 @@ public interface SimplyNoShading {
      * @throws RuntimeException if the single instance is not yet available
      */
     static @NotNull SimplyNoShading instance() {
-        return Minecraft.getInstance().getSimplyNoShading();
+        return ((SimplyNoShadingAware)(Object)Minecraft.getInstance()).getSimplyNoShading();
     }
 
     /**

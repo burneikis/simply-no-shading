@@ -6,6 +6,7 @@ import io.github.startsmercury.simply_no_shading.impl.client.ShaderPreprocessor;
 import io.github.startsmercury.simply_no_shading.impl.client.SimplyNoShadingImpl;
 import io.github.startsmercury.simply_no_shading.impl.client.SnsConstants;
 import io.github.startsmercury.simply_no_shading.impl.client.extension.MaterialAltRenderType;
+import io.github.startsmercury.simply_no_shading.impl.client.extension.SimplyNoShadingAware;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceSet;
 import java.util.function.Function;
@@ -34,7 +35,7 @@ public final class DeathProtectionFeature {
         final Operation<VertexConsumer> original
     ) {
         final var minecraft = Minecraft.getInstance();
-        final var simplyNoShading = minecraft.getSimplyNoShading();
+        final var simplyNoShading = ((SimplyNoShadingAware)(Object)minecraft).getSimplyNoShading();
 
         if (!simplyNoShading.config().entityShadingEnabled()) {
             final var simplyNoShadingImpl = (SimplyNoShadingImpl) simplyNoShading;
@@ -58,7 +59,7 @@ public final class DeathProtectionFeature {
         final Operation<VertexConsumer> original
     ) {
         final var minecraft = Minecraft.getInstance();
-        final var simplyNoShading = minecraft.getSimplyNoShading();
+        final var simplyNoShading = ((SimplyNoShadingAware)(Object)minecraft).getSimplyNoShading();
 
         if (!simplyNoShading.config().entityShadingEnabled()) {
             final var simplyNoShadingImpl = (SimplyNoShadingImpl) simplyNoShading;
@@ -76,7 +77,7 @@ public final class DeathProtectionFeature {
 
     public static ResourceLocation tryMangle(final ResourceLocation original) {
         final var minecraft = Minecraft.getInstance();
-        final var simplyNoShading = minecraft.getSimplyNoShading();
+        final var simplyNoShading = ((SimplyNoShadingAware)(Object)minecraft).getSimplyNoShading();
         if (simplyNoShading.config().entityShadingEnabled()) return original;
 
         final var simplyNoShadingImpl = (SimplyNoShadingImpl) simplyNoShading;

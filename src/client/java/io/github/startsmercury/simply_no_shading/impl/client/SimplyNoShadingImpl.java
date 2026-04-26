@@ -20,15 +20,10 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,7 +32,6 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
     private final ConfigImpl config;
     private final Path configPath;
     private final GameContext context;
-    private final FabricLoader fabricLoader;
     private SoftReference<Gson> gsonRef;
     private final KeyMapping keyOpenConfigScreen;
     private final KeyMapping keyReloadConfig;
@@ -45,34 +39,32 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
     private final Logger logger;
     private final Minecraft minecraft;
 
-    public SimplyNoShadingImpl(final Minecraft minecraft) {
+    public SimplyNoShadingImpl(
+        final Minecraft minecraft,
+        final KeyMapping keyOpenConfigScreen,
+        final KeyMapping keyReloadConfig,
+        final List<KeyMapping> keyShadingToggles
+    ) {
         this.config = new ConfigImpl();
         this.context = new GameContext();
-        this.fabricLoader = FabricLoader.getInstance();
         this.gsonRef = new SoftReference<>(null);
-        this.keyOpenConfigScreen = SimplyNoShadingImpl.createKeyMapping("openConfigScreen");
-        this.keyReloadConfig = SimplyNoShadingImpl.createKeyMapping("reloadConfig");
-        this.keyShadingToggles = ShadingTarget
-            .valueList()
-            .stream()
-            .map(ShadingTarget::toggleKey)
-            .map(SimplyNoShadingImpl::createKeyMapping)
-            .toList();
+        this.keyOpenConfigScreen = keyOpenConfigScreen;
+        this.keyReloadConfig = keyReloadConfig;
+        this.keyShadingToggles = keyShadingToggles;
         this.logger = LoggerFactory.getLogger(SnsConstants.NAME);
         this.minecraft = minecraft;
 
-        this.configPath = this.fabricLoader.getConfigDir().resolve(SnsConstants.MODID + ".json");
+        this.configPath = FMLPaths.CONFIGDIR.get().resolve(SnsConstants.MODID + ".json");
     }
 
     public void onInitialize() {
         this.logger.debug("Initializing {}...", SnsConstants.NAME);
 
+        this.context.setInitialized(true);
         this.loadConfig();
-        this.registerKeyMappings();
-        this.registerResources();
         this.registerShutdownHook();
 
-        if (this.fabricLoader.isModLoaded("sodium")) {
+        if (ModList.get().isLoaded("sodium")) {
             this.context.setSodiumLoaded(true);
         }
 
@@ -209,21 +201,7 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
         return this.keyShadingToggles;
     }
 
-    private void registerKeyMappings() {
-        if (!this.fabricLoader.isModLoaded("fabric-key-binding-api-v1")
-            || !this.fabricLoader.isModLoaded("fabric-lifecycle-events-v1")
-        ) {
-            return;
-        }
-
-        KeyBindingHelper.registerKeyBinding(this.keyOpenConfigScreen());
-        KeyBindingHelper.registerKeyBinding(this.keyReloadConfig());
-        this.keyShadingToggles().forEach(KeyBindingHelper::registerKeyBinding);
-
-        ClientTickEvents.END_CLIENT_TICK.register(this::consumeKeyEvents);
-    }
-
-    private static KeyMapping createKeyMapping(final String name) {
+    public static KeyMapping createKeyMapping(final String name) {
         return new KeyMapping(
             "simply-no-shading.key." + name,
             InputConstants.UNKNOWN.getValue(),
@@ -231,11 +209,10 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
         );
     }
 
-    private void consumeKeyEvents(final Minecraft ignored) {
+    public void onClientTickEnd(final Minecraft minecraft) {
         if (this.keyOpenConfigScreen().isDown()) {
-            final var lastScreen = this.minecraft.screen;
-
-            this.minecraft.setScreen(this.createConfigScreen(lastScreen));
+            final var lastScreen = minecraft.screen;
+            minecraft.setScreen(this.createConfigScreen(lastScreen));
         } else if (this.keyReloadConfig().isDown()) {
             this.reloadConfig();
         } else {
@@ -295,35 +272,6 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
             this.setConfig(config);
             ComputedConfig.set(config);
             reloadType.applyTo(this.minecraft);
-        }
-    }
-
-    private void registerResources() {
-        if (!this.fabricLoader.isModLoaded("fabric-resource-loader-v0")) {
-            return;
-        }
-        final var container = this.fabricLoader
-            .getModContainer(SnsConstants.MODID)
-            .orElseThrow(() -> new AssertionError("""
-                Fabric mod container for ${MODID} does not exist. Developer might have used a \
-                different mod id from the one in fabric.mod.json. Please create an issue in their \
-                repository.\
-            """.replace("${MODID}", SnsConstants.MODID)));
-        final var success = ResourceManagerHelper.registerBuiltinResourcePack(
-            ResourceLocation.fromNamespaceAndPath(
-                SnsConstants.MODID,
-                SnsConstants.EXPERIMENTAL_ENTITY_SHADING_ID
-            ),
-            container,
-            Component.literal("Entity(ish) No Shading"),
-            ResourcePackActivationType.NORMAL
-        );
-        if (!success) {
-            this.logger.warn(
-                "[{}] Unable to register built-in resource pack {}",
-                SnsConstants.NAME,
-                SnsConstants.EXPERIMENTAL_ENTITY_SHADING_ID
-            );
         }
     }
 

@@ -1,9 +1,18 @@
 package io.github.startsmercury.simply_no_shading.impl.client;
 
 public final class GameContext {
+    private boolean initialized;
     private boolean shadersEnabled;
     private boolean sodiumLoaded;
     private boolean itemActivationItem;
+
+    public boolean initialized() {
+        return initialized;
+    }
+
+    public void setInitialized(final boolean initialized) {
+        this.initialized = initialized;
+    }
 
     public boolean shadersEnabled() {
         return shadersEnabled;

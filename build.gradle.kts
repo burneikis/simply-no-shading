@@ -4,7 +4,7 @@ object Constants {
 }
 
 plugins {
-    alias(libs.plugins.fabric.loom)
+    alias(libs.plugins.neoforge.moddev)
 }
 
 base {
@@ -13,132 +13,92 @@ base {
     version = createVersionString()
 }
 
-loom {
-    accessWidenerPath = file("src/client/resources/simply-no-shading.accesswidener")
-    runtimeOnlyLog4j = true
-    splitEnvironmentSourceSets()
+// Map the Fabric-style split source directories to the default source set
+sourceSets {
+    main {
+        java { srcDir("src/client/java") }
+        resources { srcDir("src/client/resources") }
+    }
+}
 
-    mods.register("simply-no-shading") {
-        sourceSet("main")
-        sourceSet("client")
+neoForge {
+    version = libs.versions.neoforge.get()
+
+    accessTransformers {
+        publish(file("src/client/resources/META-INF/accesstransformer.cfg"))
+    }
+
+    parchment {
+        // Optional: use Parchment mappings for better parameter names.
+        // Remove this block if you don't need Parchment.
+        // mappingsVersion = "2024.07.28"
+        // minecraftVersion = "1.21"
+    }
+
+    runs {
+        configureEach {
+            systemProperty("forge.logging.markers", "REGISTRIES")
+            systemProperty("forge.logging.console.level", "debug")
+        }
+
+        create("client") {
+            client()
+        }
+    }
+
+    mods {
+        register("simply-no-shading") {
+            sourceSet(sourceSets.main.get())
+        }
     }
 }
 
 java {
     toolchain {
-        languageVersion.convention(libs.versions.java.map(JavaLanguageVersion::of))
+        languageVersion.set(JavaLanguageVersion.of(libs.versions.java.get()))
     }
 
-    withJavadocJar()
     withSourcesJar()
 }
 
-dependencies {
-    fun fabricModule(moduleName: String): Dependency? =
-        modImplementation(fabricApi.module(moduleName, libs.versions.fabric.api.get()))
-
-    minecraft(libs.minecraft)
-    mappings(loom.officialMojangMappings())
-    modImplementation(libs.fabric.loader)
-
-    fabricModule("fabric-lifecycle-events-v1")
-    fabricModule("fabric-key-binding-api-v1")
-    fabricModule("fabric-resource-loader-v0")
-}
-
-// Replace vulnerable libraries with next safe versions. A few are development
-// dependencies added by loom (terminalconsoleappender). Older Minecraft version
-// manifests are unchanged, resolving dated dependencies, client launchers
-// usually get around this by replacing dependencies or through other means
-// (e.g. log4j config).
-//
-// Since we are not in that environment we'll have to do it ourselves.
-//
-// Hint: IntelliJ IDEA > Problems (Alt+6) > Project Errors > Inspect Code...
-//       Inspections on Project '<project>' > Inspection Results > Security > Vulnerable imported dependency
-dependencies {
-    // fabric-loom:fabric-loom.gradle.plugin -> net.minecrell:terminalconsoleappender:1.3.0
-    loomDevelopmentDependencies(substituteLibs.bundles.loom)
-
-    // some minecraft versions require these
-    "minecraftLibraries"(substituteLibs.bundles.minecraft)
-    "minecraftRuntimeLibraries"(substituteLibs.bundles.minecraft)
-    "minecraftClientLibraries"(substituteLibs.bundles.minecraft)
-    "minecraftClientRuntimeLibraries"(substituteLibs.bundles.minecraft)
-    "minecraftServerLibraries"(substituteLibs.bundles.minecraft)
-    "minecraftServerRuntimeLibraries"(substituteLibs.bundles.minecraft)
-}
-
-testing {
-    @Suppress("UnstableApiUsage")
-    suites {
-        val clientTest by registering(JvmTestSuite::class) {
-            val client by sourceSets.getting
-
-            sources {
-                compileClasspath += client.compileClasspath
-                runtimeClasspath += client.runtimeClasspath
-            }
-
-            dependencies {
-                implementation(client.output)
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth Maven"
+                url = uri("https://api.modrinth.com/maven")
             }
         }
-
-        withType<JvmTestSuite> { tasks.named("check") { dependsOn(targets.map { it.testTask }) } }
+        filter {
+            includeGroup("maven.modrinth")
+        }
     }
+}
+
+dependencies {
+    // Sodium (CaffeineMC NeoForge build) — optional, for compile-time compat mixin stubs.
+    // Comment this out if you don't have a NeoForge Sodium build available.
+    // compileOnly(libs.sodium) { isTransitive = false }
 }
 
 tasks {
-    val validateMixinName by registering(net.fabricmc.loom.task.ValidateMixinNameTask::class) {
-        source(sourceSets.main.get().output)
-        source(sourceSets.named("client").get().output)
-    }
-
     withType<ProcessResources> {
         val data = mapOf(
-            "gameVersion" to libs.versions.fabric.minecraft.get(),
             "javaVersion" to libs.versions.java.get(),
             "minecraftVersion" to libs.versions.minecraft.get(),
+            "neoForgeVersion" to libs.versions.neoforge.get(),
             "version" to version,
         )
 
         inputs.properties(data)
 
-        filesMatching("fabric.mod.json") {
+        filesMatching("META-INF/neoforge.mods.toml") {
             expand(data)
         }
     }
 
     withType<JavaCompile> {
         options.encoding = "UTF-8"
-    }
-
-    javadoc {
-        options {
-            this as StandardJavadocDocletOptions
-
-            source = libs.versions.java.get()
-            encoding = "UTF-8"
-            charSet = "UTF-8"
-            memberLevel = JavadocMemberLevel.PACKAGE
-            addStringOption("Xdoclint:none", "-quiet")
-            tags(
-                "apiNote:a:API Note:",
-                "implSpec:a:Implementation Requirements:",
-                "implNote:a:Implementation Note:",
-            )
-        }
-
-        source(sourceSets.main.get().allJava)
-        source(sourceSets.named("client").get().allJava)
-        classpath = files(
-            sourceSets.main.get().compileClasspath,
-            sourceSets.named("client").get().compileClasspath
-        )
-        include("com/github/startsmercury/simply/no/shading/**")
-        include("**/api/**")
-        isFailOnError = true
     }
 
     jar {
@@ -148,78 +108,6 @@ tasks {
                 "Implementation-Version" to Constants.MOD_VERSION,
                 "Implementation-Vendor" to "StartsMercury",
             ))
-        }
-    }
-}
-
-/******************************************************************************/
-/* COMPATIBILITY TESTS                                                        */
-/******************************************************************************/
-
-repositories {
-    maven {
-        name = "Terraformers Maven"
-        url = uri("https://maven.terraformersmc.com")
-        content {
-            includeGroup("com.terraformersmc")
-        }
-    }
-
-    maven {
-        name = "Modrinth Maven"
-        url = uri("https://api.modrinth.com/maven")
-        content {
-            includeGroup("maven.modrinth")
-        }
-    }
-
-    ivy {
-        name = "GitHub Releases"
-        url = uri("https://github.com")
-        patternLayout {
-            artifact("[organization]/releases/download/[revision]/[module](-[classifier]).[ext]")
-            artifact("[organization]/releases/download/[revision]/[module]-[revision](-[classifier]).[ext]")
-            setM2compatible(true)
-        }
-        metadataSources {
-            artifact()
-        }
-    }
-}
-
-createCompatTest("bedrockify", libs.bedrockify)
-createCompatTest("enhancedblockentities", libs.enhancedblockentities)
-createCompatTest("iris", libs.iris, libs.sodium)
-createCompatTest("modmenu", libs.modmenu)
-createCompatTest("sodium", libs.sodium)
-
-/******************************************************************************/
-/* HELPER FUNCTIONS                                                           */
-/******************************************************************************/
-
-fun createCompatTest(name: String, objectNotation: Any, vararg dependencyNotations: Any) {
-    val config = configurations.register(name)
-    val configClasspath = configurations.register("${name}Classpath") {
-        extendsFrom(config.get())
-    }
-    configurations {
-        val modCompileOnly by getting {
-            extendsFrom(config.get())
-        }
-    }
-
-    dependencies {
-        add(name, objectNotation)
-        dependencyNotations.forEach {
-            add("${name}Classpath", it)
-        }
-    }
-
-    afterEvaluate {
-        loom.runs.register(name) {
-            client()
-
-            property("fabric.addMods", configClasspath.get().files.joinToString(File.pathSeparator))
         }
     }
 }

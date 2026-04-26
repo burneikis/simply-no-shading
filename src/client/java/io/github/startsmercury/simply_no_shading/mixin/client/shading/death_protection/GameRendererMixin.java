@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.datafixers.util.Pair;
 import io.github.startsmercury.simply_no_shading.impl.client.SimplyNoShadingImpl;
 import io.github.startsmercury.simply_no_shading.impl.client.death_protection.DeathProtectionFeature;
+import io.github.startsmercury.simply_no_shading.impl.client.extension.SimplyNoShadingAware;
 import io.github.startsmercury.simply_no_shading.impl.client.death_protection.ResourceProviderWrapper;
 import java.io.IOException;
 import java.util.List;
@@ -35,7 +36,7 @@ public class GameRendererMixin {
         )
     )
     private void onRenderItemActivationAnimationStart(final CallbackInfo callback) {
-        final var simplyNoShading = (SimplyNoShadingImpl) this.minecraft.getSimplyNoShading();
+        final var simplyNoShading = (SimplyNoShadingImpl)((SimplyNoShadingAware)(Object)this.minecraft).getSimplyNoShading();
         simplyNoShading.context().setItemActivationItem(true);
     }
 
@@ -48,7 +49,7 @@ public class GameRendererMixin {
         )
     )
     private void onRenderItemActivationAnimationEnd(final CallbackInfo callback) {
-        final var simplyNoShading = (SimplyNoShadingImpl) this.minecraft.getSimplyNoShading();
+        final var simplyNoShading = (SimplyNoShadingImpl)((SimplyNoShadingAware)(Object)this.minecraft).getSimplyNoShading();
         simplyNoShading.context().setItemActivationItem(false);
     }
 

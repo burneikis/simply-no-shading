@@ -3,11 +3,12 @@ package io.github.startsmercury.simply_no_shading.mixin.client.shading.cloud.sod
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.startsmercury.simply_no_shading.impl.client.ComputedConfig;
-import net.caffeinemc.mods.sodium.client.render.immediate.CloudRenderer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(CloudRenderer.class)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.immediate.CloudRenderer", remap = false)
+@Pseudo
 public abstract class CloudRendererMixin {
     private CloudRendererMixin() {
     }
