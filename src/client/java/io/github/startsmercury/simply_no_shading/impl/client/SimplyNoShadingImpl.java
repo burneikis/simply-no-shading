@@ -210,6 +210,10 @@ public final class SimplyNoShadingImpl implements SimplyNoShading {
     }
 
     public void onClientTickEnd(final Minecraft minecraft) {
+        if (this.keyOpenConfigScreen == null) {
+            return;
+        }
+
         if (this.keyOpenConfigScreen().isDown()) {
             final var lastScreen = minecraft.screen;
             minecraft.setScreen(this.createConfigScreen(lastScreen));
