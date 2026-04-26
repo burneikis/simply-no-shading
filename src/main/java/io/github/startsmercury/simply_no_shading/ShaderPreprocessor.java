@@ -1,6 +1,7 @@
 package io.github.startsmercury.simply_no_shading;
 
 import java.util.regex.Pattern;
+import org.slf4j.LoggerFactory;
 
 /**
  * Patches Minecraft's {@code light.glsl} shader so that
@@ -34,8 +35,12 @@ public final class ShaderPreprocessor {
     public static String process(final String source) {
         final var matcher = FUNCTION_PATTERN.matcher(source);
         if (!matcher.find()) {
-            // Shader source doesn't look as expected; leave it untouched to
-            // avoid breaking things silently.
+            // Shader source doesn't look as expected; leave it untouched.
+            LoggerFactory.getLogger("simply_no_shading").warn(
+                "[ShaderPreprocessor] FUNCTION_PATTERN '{}' did not match light.glsl source. Entity shading will NOT be disabled. Source snippet: {}",
+                FUNCTION_PATTERN.pattern(),
+                source.substring(0, Math.min(source.length(), 300))
+            );
             return source;
         }
 

@@ -2,6 +2,8 @@ package io.github.startsmercury.simply_no_shading;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Simply No Shading — always-on NeoForge client mod.
@@ -11,7 +13,9 @@ import net.neoforged.fml.common.Mod;
  */
 @Mod(value = "simply_no_shading", dist = Dist.CLIENT)
 public final class SimplyNoShadingMod {
+    public static final Logger LOGGER = LoggerFactory.getLogger("simply_no_shading");
+
     public SimplyNoShadingMod() {
-        // Nothing to initialise — shading is disabled unconditionally via Mixin.
+        LOGGER.info("Simply No Shading loaded — block and entity shading disabled.");
     }
 }

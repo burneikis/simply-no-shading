@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import io.github.startsmercury.simply_no_shading.ShaderPreprocessor;
+import io.github.startsmercury.simply_no_shading.SimplyNoShadingMod;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -35,11 +36,21 @@ public class GlslPreprocessorMixin {
     ) {
         final var resolved = operation.call(self, quotesUsed, file);
 
+        // Log every import so we can see what's being resolved.
+        SimplyNoShadingMod.LOGGER.info("[GlslPreprocessorMixin] applyImport called — quotesUsed={}, file='{}'", quotesUsed, file);
+
         // Only act on system imports (angle-bracket syntax) of light.glsl.
         if (quotesUsed || !ShaderPreprocessor.TARGET_FILE.equals(file)) {
             return resolved;
         }
 
-        return ShaderPreprocessor.process(resolved);
+        SimplyNoShadingMod.LOGGER.info("[GlslPreprocessorMixin] Patching light.glsl — resolved source length={}", resolved == null ? "null" : resolved.length());
+
+        final var patched = ShaderPreprocessor.process(resolved);
+
+        final boolean success = patched != resolved; // reference inequality means we actually changed something
+        SimplyNoShadingMod.LOGGER.info("[GlslPreprocessorMixin] Patch applied={}, patched length={}", success, patched.length());
+
+        return patched;
     }
 }
